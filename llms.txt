@@ -1,0 +1,16 @@
+# GitPMX
+
+> Audit-Grade Spec & Decision Ledger for AI-Native Product Engineering.
+> Website: https://gitpmx.com
+> Public Docs & Issues: https://github.com/GitPMX/docs
+> Creator: Sai Srikanth Madugula
+> Contact: support@gitpmx.com
+
+GitPMX is a Public Beta web application at https://gitpmx.com that connects plain-text product specifications (Markdown PRDs, Gherkin `.feature` BDD scenarios, Mermaid `.mmd` flows, and architectural decisions) in an interactive dependency tree backed by deterministic BFS ripple impact analysis, immutable approved baselines, consent-gated evidence-grounded AI reviews, and a tamper-evident RFC 8785 SHA-256 Decision Ledger.
+
+## Key Links
+- [GitPMX App](https://gitpmx.com): Live Public Beta workspace.
+- [Full Machine Reference](https://gitpmx.com/llms-full.txt): Detailed architecture, data guarantees, and FAQ.
+- [Public Documentation](https://github.com/GitPMX/docs): Spec formats, RFC 8785 verification guide, PM Evals methodology, and public issue tracker.
+- [Privacy Policy](https://gitpmx.com/privacy): Public Beta privacy disclosures and data portability.
+- [Terms of Service](https://gitpmx.com/terms): Public Beta terms and limitation of liability.
