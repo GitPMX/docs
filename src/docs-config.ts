@@ -1,0 +1,85 @@
+export const DOCS_ORIGIN = "https://docs.gitpmx.com";
+export const APP_ORIGIN = "https://gitpmx.com";
+export const SITE_NAME = "GitPMX Docs";
+export const BRAND_NAME = "GitPMX";
+export const CREATOR_NAME = "Sai Srikanth Madugula";
+export const CONTACT_EMAIL = "support@gitpmx.com";
+export const GITHUB_DOCS_URL = "https://github.com/GitPMX/docs";
+export const TERMS_URL = "https://gitpmx.com/terms";
+export const PRIVACY_URL = "https://gitpmx.com/privacy";
+
+export type DocSection = "Overview" | "Concepts" | "Guides";
+
+export interface DocPageSpec {
+  id: string;
+  sourceFile: string;
+  routePath: string;
+  htmlOut: string;
+  mdOut: string;
+  section: DocSection;
+  navTitle: string;
+}
+
+export const DOC_PAGES: readonly DocPageSpec[] = [
+  {
+    id: "quickstart",
+    sourceFile: "index.md",
+    routePath: "/",
+    htmlOut: "index.html",
+    mdOut: "index.md",
+    section: "Overview",
+    navTitle: "Quickstart",
+  },
+  {
+    id: "deterministic-ripple",
+    sourceFile: "concepts/deterministic-ripple.md",
+    routePath: "/concepts/deterministic-ripple",
+    htmlOut: "concepts/deterministic-ripple.html",
+    mdOut: "concepts/deterministic-ripple.md",
+    section: "Concepts",
+    navTitle: "Deterministic Ripple Engine",
+  },
+  {
+    id: "decision-ledger",
+    sourceFile: "guides/decision-ledger.md",
+    routePath: "/guides/decision-ledger",
+    htmlOut: "guides/decision-ledger.html",
+    mdOut: "guides/decision-ledger.md",
+    section: "Guides",
+    navTitle: "Decision Ledger & Audit Trails",
+  },
+  {
+    id: "chanakya-reviews",
+    sourceFile: "guides/chanakya-reviews.md",
+    routePath: "/guides/chanakya-reviews",
+    htmlOut: "guides/chanakya-reviews.html",
+    mdOut: "guides/chanakya-reviews.md",
+    section: "Guides",
+    navTitle: "Chanakya Reviews",
+  },
+  {
+    id: "security-and-trust",
+    sourceFile: "guides/security-and-trust.md",
+    routePath: "/guides/security-and-trust",
+    htmlOut: "guides/security-and-trust.html",
+    mdOut: "guides/security-and-trust.md",
+    section: "Guides",
+    navTitle: "Security & Trust",
+  },
+] as const;
+
+export const DOC_SECTIONS: readonly DocSection[] = ["Overview", "Concepts", "Guides"];
+
+export function canonicalDocUrl(routePath: string): string {
+  const normalized = routePath.startsWith("/") ? routePath : `/${routePath}`;
+  return normalized === "/" ? `${DOCS_ORIGIN}/` : `${DOCS_ORIGIN}${normalized}`;
+}
+
+export function markdownMirrorPath(mdOut: string): string {
+  const clean = mdOut.replace(/^\/+/, "");
+  return `/${clean}`;
+}
+
+export function markdownMirrorUrl(mdOut: string): string {
+  return `${DOCS_ORIGIN}${markdownMirrorPath(mdOut)}`;
+}
