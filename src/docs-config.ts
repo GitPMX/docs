@@ -5,8 +5,13 @@ export const BRAND_NAME = "GitPMX";
 export const CREATOR_NAME = "Sai Srikanth Madugula";
 export const CONTACT_EMAIL = "support@gitpmx.com";
 export const GITHUB_DOCS_URL = "https://github.com/GitPMX/docs";
+export const ABOUT_URL = "https://gitpmx.com/about";
 export const TERMS_URL = "https://gitpmx.com/terms";
 export const PRIVACY_URL = "https://gitpmx.com/privacy";
+export const X_URL = "https://x.com/GitPMX";
+export const LINKEDIN_URL = "https://www.linkedin.com/company/gitpmx";
+export const MCP_ENDPOINT_URL = "https://mcp.gitpmx.com/mcp";
+export const VERIFIER_URL = "https://verify.gitpmx.com";
 
 export type DocSection = "Overview" | "Concepts" | "Guides";
 
@@ -40,6 +45,15 @@ export const DOC_PAGES: readonly DocPageSpec[] = [
     navTitle: "Deterministic Ripple Engine",
   },
   {
+    id: "signin-and-github-sync",
+    sourceFile: "guides/signin-and-github-sync.md",
+    routePath: "/guides/signin-and-github-sync",
+    htmlOut: "guides/signin-and-github-sync.html",
+    mdOut: "guides/signin-and-github-sync.md",
+    section: "Guides",
+    navTitle: "Sign-In & Progressive GitHub Sync",
+  },
+  {
     id: "decision-ledger",
     sourceFile: "guides/decision-ledger.md",
     routePath: "/guides/decision-ledger",
@@ -49,6 +63,15 @@ export const DOC_PAGES: readonly DocPageSpec[] = [
     navTitle: "Decision Ledger & Audit Trails",
   },
   {
+    id: "offline-verification",
+    sourceFile: "guides/offline-verification.md",
+    routePath: "/guides/offline-verification",
+    htmlOut: "guides/offline-verification.html",
+    mdOut: "guides/offline-verification.md",
+    section: "Guides",
+    navTitle: "Offline Decision Ledger Verification",
+  },
+  {
     id: "chanakya-reviews",
     sourceFile: "guides/chanakya-reviews.md",
     routePath: "/guides/chanakya-reviews",
@@ -56,6 +79,15 @@ export const DOC_PAGES: readonly DocPageSpec[] = [
     mdOut: "guides/chanakya-reviews.md",
     section: "Guides",
     navTitle: "Chanakya Reviews",
+  },
+  {
+    id: "remote-mcp-server",
+    sourceFile: "guides/remote-mcp-server.md",
+    routePath: "/guides/remote-mcp-server",
+    htmlOut: "guides/remote-mcp-server.html",
+    mdOut: "guides/remote-mcp-server.md",
+    section: "Guides",
+    navTitle: "Remote MCP Server",
   },
   {
     id: "security-and-trust",

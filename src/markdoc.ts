@@ -148,7 +148,13 @@ function createMarkdocConfig(
               ]),
               new Markdoc.Tag(
                 "pre",
-                { class: "mermaid", "data-mermaid-src": content },
+                {
+                  class: "mermaid",
+                  "data-mermaid-src": content,
+                  role: "region",
+                  "aria-label": "Scrollable architecture diagram",
+                  tabindex: "0",
+                },
                 [content],
               ),
             ]);

@@ -77,5 +77,6 @@ Ledger entries store algorithm metadata (`hash_alg` defaulting to `SHA-256`, plu
 
 ## Next Steps
 
+- Verify exported `gitpmx.audit.v1` bundles locally in [Offline Decision Ledger Verification](/guides/offline-verification).
 - Understand how optional semantic findings tie into human ledger sign-offs in [Chanakya Consent-Gated Reviews](/guides/chanakya-reviews).
 - Review tenant isolation and export controls in [Security, Isolation & Trust](/guides/security-and-trust).

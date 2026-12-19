@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <rect width="24" height="24" rx="6" fill="#0B0F17" />
-  <circle cx="7" cy="7" r="2.3" stroke="#E5E7EB" stroke-width="1.8" />
-  <circle cx="7" cy="17" r="2.3" stroke="#E5E7EB" stroke-width="1.8" />
-  <circle cx="17.5" cy="9.5" r="2.4" fill="#635BFF" stroke="#635BFF" stroke-width="1.8" />
-  <path
-    d="M7 9.3v5.4M9.1 16.3c4.2-.8 7.9-2.8 8.4-4.5"
-    stroke="#E5E7EB"
-    stroke-width="1.8"
-    stroke-linecap="round"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <title>GitPMX</title>
+  <style>
+    .branch-stroke { stroke: #0F172A; }
+    @media (prefers-color-scheme: dark) {
+      .branch-stroke { stroke: #F8FAFC; }
+    }
+  </style>
+  <circle class="branch-stroke" cx="8.5" cy="8" r="3.5" stroke-width="2.9" />
+  <circle class="branch-stroke" cx="8.5" cy="24" r="3.5" stroke-width="2.9" />
+  <circle cx="24.5" cy="12" r="4" fill="#635BFF" />
+  <path class="branch-stroke" d="M8.5 11.5v9M11.83 22.67c6.67-1.33 12.67-4.67 12.67-6.93" stroke-width="2.9" stroke-linecap="round" />
 </svg>
