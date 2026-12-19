@@ -11,6 +11,7 @@ import {
   PRIVACY_URL,
   SITE_NAME,
   TERMS_URL,
+  VERIFIER_URL,
   X_URL,
   canonicalDocUrl,
   markdownMirrorPath,
@@ -60,6 +61,7 @@ function renderHeader(): string {
     </div>
     <div class="header-actions">
       <a href="/llms.txt" class="header-link header-hide-mobile">llms.txt</a>
+      <a href="${VERIFIER_URL}" target="_blank" rel="noopener noreferrer" class="header-link header-hide-mobile">Verify</a>
       <a href="${GITHUB_DOCS_URL}" target="_blank" rel="noopener noreferrer" class="header-link header-hide-mobile">GitHub</a>
       <a href="${APP_ORIGIN}" target="_blank" rel="noopener noreferrer" class="header-link header-cta">Open App</a>
       <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light or dark theme" title="Toggle theme">
@@ -131,6 +133,7 @@ function renderFooter(): string {
         <a href="${TERMS_URL}" target="_blank" rel="noopener noreferrer">Terms</a>
         <a href="${PRIVACY_URL}" target="_blank" rel="noopener noreferrer">Privacy</a>
         <a href="/llms.txt">llms.txt</a>
+        <a href="${VERIFIER_URL}" target="_blank" rel="noopener noreferrer">Verify</a>
         <a href="/llms-full.txt">llms-full.txt</a>
         <a href="/sitemap.xml">Sitemap</a>
         <a href="${X_URL}" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="GitPMX on X">${renderXIconSvg()}</a>
@@ -251,7 +254,7 @@ const DARK_THEME = {
   signalTextColor: "#F8FAFC",
   labelBoxBkgColor: "#1E1B4B",
   labelBoxBorderColor: "#818CF8",
-  fontSize: "14px",
+  fontSize: "13px",
 };
 
 const LIGHT_THEME = {
@@ -287,7 +290,7 @@ const LIGHT_THEME = {
   signalTextColor: "#0F172A",
   labelBoxBkgColor: "#EEF2FF",
   labelBoxBorderColor: "#4F46E5",
-  fontSize: "14px",
+  fontSize: "13px",
 };
 
 let renderSeq = 0;
@@ -296,12 +299,14 @@ const renderDiagrams = async () => {
   const isDark = document.documentElement.classList.contains("dark");
   const vars = isDark ? DARK_THEME : LIGHT_THEME;
   const themeCSS = [
-    ".node rect, .node circle, .node ellipse, .node polygon, .node path { stroke-width: 1.75px; }",
-    ".flowchart-link, path.path { stroke: " + vars.lineColor + " !important; stroke-width: 1.8px !important; }",
+    ".node rect, .node circle, .node ellipse, .node polygon, .node path { stroke-width: 1.5px; }",
+    ".cluster rect { rx: 8px; ry: 8px; stroke-width: 1.25px; }",
+    ".flowchart-link, path.path { stroke: " + vars.lineColor + " !important; stroke-width: 1.6px !important; }",
     ".marker, marker path { fill: " + vars.lineColor + " !important; stroke: " + vars.lineColor + " !important; }",
     ".edgeLabel, .edgeLabel rect { background-color: " + vars.edgeLabelBackground + " !important; fill: " + vars.edgeLabelBackground + " !important; }",
     ".edgeLabel span, .edgeLabel p, .edgeLabel text { color: " + vars.primaryTextColor + " !important; fill: " + vars.primaryTextColor + " !important; }",
     ".nodeLabel, .nodeLabel p, .nodeLabel span, .label text { color: " + vars.primaryTextColor + " !important; fill: " + vars.primaryTextColor + " !important; }",
+    ".cluster-label span, .cluster-label p, .cluster-label text { color: " + vars.primaryTextColor + " !important; fill: " + vars.primaryTextColor + " !important; font-weight: 600; font-size: 13px; }",
   ].join(" ");
 
   mermaid.initialize({
@@ -312,7 +317,7 @@ const renderDiagrams = async () => {
     fontFamily: "Space Grotesk, sans-serif",
     themeVariables: vars,
     themeCSS,
-    flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 44, rankSpacing: 52, padding: 14 },
+    flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 24, rankSpacing: 28, padding: 10 },
     sequence: { useMaxWidth: false },
     state: { useMaxWidth: false },
     class: { useMaxWidth: false },
@@ -443,12 +448,13 @@ export function renderDocPageHtml(
   <meta name="twitter:title" content="${escapeHtml(fullTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(parsed.frontmatter.description)}" />
   <link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
   <script>${THEME_BOOT_SCRIPT}</script>
   <script type="application/ld+json">${jsonLdScript}</script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
   ${renderHeader()}
   <div class="docs-shell">
     ${renderSidebar(page.routePath)}
@@ -464,7 +470,7 @@ export function renderDocPageHtml(
           </nav>
           <a href="${escapeHtml(mdPath)}" class="md-mirror-link">View as Markdown (.md)</a>
         </div>
-        <h1 class="doc-title">${escapeHtml(parsed.frontmatter.title)}</h1>
+        <h1 id="main-content" class="doc-title" tabindex="-1">${escapeHtml(parsed.frontmatter.title)}</h1>
         <p class="doc-description">${escapeHtml(parsed.frontmatter.description)}</p>
         <div class="doc-badges">
           <span class="doc-pill">Audience: ${escapeHtml(parsed.frontmatter.audience)}</span>
@@ -494,11 +500,12 @@ export function renderNotFoundHtml(): string {
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#0B0F17" />
   <link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
   <script>${THEME_BOOT_SCRIPT}</script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
   ${renderHeader()}
   <div class="docs-shell">
     ${renderSidebar(null)}
@@ -507,7 +514,7 @@ export function renderNotFoundHtml(): string {
         <div class="doc-meta-top">
           <span class="doc-eyebrow">404</span>
         </div>
-        <h1 class="doc-title">Page not found</h1>
+        <h1 id="main-content" class="doc-title" tabindex="-1">Page not found</h1>
         <p class="doc-description">The requested documentation route does not exist or has moved.</p>
       </div>
       <article class="doc-prose">

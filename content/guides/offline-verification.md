@@ -10,15 +10,18 @@ Exported `gitpmx.audit.v1` JSON bundles are self-contained so auditors and engin
 ## Independent Verification Pipeline
 
 ```mermaid
-flowchart LR
-  EX[Export gitpmx.audit.v1 JSON] --> CH{Choose Verifier}
-  CH -->|Browser Only| BV[verify.gitpmx.com Zero Upload]
-  CH -->|Local Script| SC[Web Crypto SHA-256 Script]
-  BV --> CA[Canonicalize Each Entry Payload]
-  SC --> CA
-  CA --> GN[Check genesis_hash and prev_hash]
-  GN --> HS[Recompute payload_sha256 and chain_hash]
-  HS --> RP[Pass or First Divergent seq_num]
+flowchart TD
+  EX[Export gitpmx.audit.v1 JSON] --> CH{Verifier?}
+  CH -->|Browser| BV[verify.gitpmx.com]
+  CH -->|Local CLI| SC[Web Crypto Script]
+  subgraph CHK["Hash-Chain Verification"]
+    direction LR
+    CA[Canonicalize Payload] --> GN[Check genesis/prev_hash]
+    GN --> HS[Recompute SHA-256]
+  end
+  BV --> CHK
+  SC --> CHK
+  CHK --> RP[Pass or First Bad seq_num]
 ```
 
 ## Option 1: Zero-Upload Browser Verifier

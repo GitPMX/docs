@@ -237,7 +237,7 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(html).toContain(
         '<link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />',
       );
-      expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
+      expect(html).toContain('<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />');
       expect(html).toContain(`<link rel="canonical" href="${canonical}" />`);
       expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${mdUrl}" />`);
       expect(html).toContain('<meta property="og:title"');
@@ -278,6 +278,13 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
         expect(parsedDoc.querySelector(`.doc-pager a[href="${nextRoute}"]`)).not.toBeNull();
       }
 
+      // Header includes Verify link next to llms.txt.
+      const headerActionsHtml = parsedDoc.querySelector(".header-actions")?.innerHTML ?? "";
+      const headerLlmsIdx = headerActionsHtml.indexOf('href="/llms.txt"');
+      const headerVerifyIdx = headerActionsHtml.indexOf('href="https://verify.gitpmx.com"');
+      expect(headerLlmsIdx).toBeGreaterThan(-1);
+      expect(headerVerifyIdx).toBeGreaterThan(headerLlmsIdx);
+
       // Symmetric 2-row footer checks.
       const footers = parsedDoc.querySelectorAll("footer");
       expect(footers).toHaveLength(1);
@@ -289,6 +296,7 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(footerHtml).toContain('href="https://gitpmx.com"');
       expect(footerHtml).toContain('href="https://gitpmx.com/about"');
       expect(footerHtml).toContain('href="/llms.txt"');
+      expect(footerHtml).toContain('href="https://verify.gitpmx.com"');
       expect(footerHtml).toContain('href="/llms-full.txt"');
       expect(footerHtml).toContain('href="/sitemap.xml"');
       expect(footerHtml).toContain('href="https://x.com/GitPMX"');
@@ -300,8 +308,12 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       const footerNavHtml = parsedDoc.querySelector(".footer-links")?.innerHTML ?? "";
       const navTermsIdx = footerNavHtml.indexOf('href="https://gitpmx.com/terms"');
       const navPrivacyIdx = footerNavHtml.indexOf('href="https://gitpmx.com/privacy"');
+      const navLlmsIdx = footerNavHtml.indexOf('href="/llms.txt"');
+      const navVerifyIdx = footerNavHtml.indexOf('href="https://verify.gitpmx.com"');
       expect(navTermsIdx).toBeGreaterThan(-1);
       expect(navPrivacyIdx).toBeGreaterThan(navTermsIdx);
+      expect(navLlmsIdx).toBeGreaterThan(-1);
+      expect(navVerifyIdx).toBeGreaterThan(navLlmsIdx);
 
       const legalHtml = parsedDoc.querySelector(".footer-legal")?.innerHTML ?? "";
       const legalTermsIdx = legalHtml.indexOf('href="https://gitpmx.com/terms"');
@@ -322,20 +334,30 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
 
     // Check 404.html parity for favicon and footer.
     const notFoundHtml = readFileSync(resolve(DIST_DIR, "404.html"), "utf8");
-    expect(notFoundHtml).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
+    expect(notFoundHtml).toContain('<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />');
+    expect(notFoundHtml).toContain('href="https://verify.gitpmx.com"');
     expect(notFoundHtml).toContain("Public Beta Notice:");
     expect(notFoundHtml).toContain('aria-label="GitPMX on X"');
     expect(notFoundHtml).toContain('aria-label="GitPMX on LinkedIn"');
 
-    // WCAG badge contrast tokens and Mermaid scroll rules.
+    // WCAG badge contrast tokens, clean header, off-canvas skip-link, thin sidebar scrollbar, and responsive Mermaid SVGs.
     const css = readFileSync(resolve(DIST_DIR, "styles.css"), "utf8");
     expect(css).toContain("--bg: #0b0f17;");
+    expect(css).toContain("--header-bg: #0b0f17;");
+    expect(css).toContain("--header-bg: #ffffff;");
     expect(css).toContain("--accent: #635bff;");
     expect(css).toContain("--badge-bg: #eef2ff;");
     expect(css).toContain("--badge-text: #4338ca;");
     expect(css).toContain("--badge-border: #c7d2fe;");
+    expect(css).toContain(".skip-link");
+    expect(css).toContain("top: -120px;");
+    expect(css).toContain("pointer-events: none;");
+    expect(css).toContain("scrollbar-width: thin;");
+    expect(css).not.toContain("backdrop-filter:");
     expect(css).toContain("overflow-x: auto;");
-    expect(css).toContain("min-width: 640px;");
+    expect(css).not.toContain("min-width: 640px;");
+    expect(css).toContain("max-width: 100%;");
+    expect(css).toContain("height: auto;");
 
     // Mermaid theme config emitted on diagram pages.
     const decisionLedgerHtml = readFileSync(resolve(DIST_DIR, "guides/decision-ledger.html"), "utf8");

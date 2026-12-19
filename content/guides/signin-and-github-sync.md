@@ -10,17 +10,17 @@ Teams should not have to grant broad repository permissions just to evaluate a s
 ## Progressive Access Flow
 
 ```mermaid
-flowchart LR
-  SI[Choose Sign-In Method] --> GH[GitHub Sign-In]
-  SI --> GO[Google Sign-In]
-  SI --> EM[Email and Password]
+flowchart TD
+  SI[Sign-In Method] --> GH[GitHub]
+  SI --> GO[Google]
+  SI --> EM[Email / Password]
   GH --> WS[Isolated Workspace]
   GO --> WS
   EM --> WS
-  WS --> EV[Evaluate Specs and Baselines]
-  EV --> OPT{Optional GitHub Sync}
-  OPT -->|Not Connected| LOC[Stay in Workspace Only]
-  OPT -->|Opt-In Scoped Sync| DIR[Sync Selected product/ Folder]
+  WS --> EV[Evaluate Specs]
+  EV --> OPT{GitHub Sync?}
+  OPT -->|Skip| LOC[Workspace Only]
+  OPT -->|Opt In| DIR[Sync product/ Folder]
 ```
 
 ## Three Sign-In Methods
