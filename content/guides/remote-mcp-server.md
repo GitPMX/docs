@@ -10,9 +10,9 @@ The GitPMX Remote MCP Server exposes four deterministic verification and documen
 ## Stateless Request Flow
 
 ```mermaid
-flowchart LR
-  CL[MCP Client or IDE Agent] --> EP[Streamable HTTP Endpoint mcp.gitpmx.com/mcp]
-  EP --> SC[Strict Schema and Payload Checks]
+flowchart TD
+  CL[MCP Client / Agent] --> EP[mcp.gitpmx.com/mcp]
+  EP --> SC[Schema and Size Checks]
   SC --> T1[verify_decision_ledger]
   SC --> T2[analyze_spec_ripple]
   SC --> T3[validate_mermaid_diagram]

@@ -10,15 +10,24 @@ When an engineering team ships agent-assisted code, Slack threads and ticket com
 ## End-to-End Change Assurance Flow
 
 ```mermaid
-flowchart LR
-  BL[Approved Baseline Snapshot] --> CP[Draft Change Proposal]
-  CP --> RE[Deterministic Ripple Assessment]
-  RE --> CH{Optional Chanakya Review}
-  CH -->|Consent Active| EV[Evidence-Verified Findings]
-  CH -->|Skipped or No Consent| HS[Human Sign-Off]
-  EV --> HS
-  HS --> DL[SHA-256 Decision Ledger Entry]
-  DL --> EX[Portable gitpmx.audit.v1 JSON]
+flowchart TD
+  subgraph P1["1. Propose and Assess"]
+    direction LR
+    BL[Approved Baseline] --> CP[Draft Proposal]
+    CP --> RE[Ripple Assessment]
+  end
+  subgraph P2["2. Review and Sign-Off"]
+    direction LR
+    CH{Chanakya?} -->|Consent| EV[Verified Findings]
+    CH -->|Skip / no consent| HS[Human Sign-Off]
+    EV --> HS
+  end
+  subgraph P3["3. Seal and Export"]
+    direction LR
+    DL[SHA-256 Ledger Entry] --> EX[gitpmx.audit.v1 JSON]
+  end
+  P1 --> P2
+  P2 --> P3
 ```
 
 ## How the SHA-256 Hash Chain Works
