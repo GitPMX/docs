@@ -41,6 +41,9 @@ function isTextFile(filePath: string): boolean {
   return TEXT_EXTENSIONS.has(ext);
 }
 
+const EXPECTED_PUBLIC_BETA_NOTICE =
+  'Public Beta Notice: GitPMX is currently in Public Beta and is provided "AS IS" and "AS AVAILABLE" without express or implied warranties, uptime SLA, or liability. By using GitPMX, you agree to our Terms of Service and acknowledge our Privacy Policy.';
+
 const FORBIDDEN_DASH_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: "em dash (U+2014)", regex: /\u2014/ },
   { name: "en dash (U+2013)", regex: /\u2013/ },
@@ -63,6 +66,7 @@ const FORBIDDEN_INTERNAL_AND_SECRET_RULES: Array<{ name: string; regex: RegExp }
   { name: "Internal Bitwarden reference", regex: /\bbitwarden\b/i },
   { name: "Internal Bigin reference", regex: /\bbigin\b/i },
   { name: "Personal domain saimadugula.com", regex: /\bsaimadugula\.com\b/i },
+  { name: "Internal skill prefix", regex: /\bSKILL\.md\b|\bmodern-web-guidance\b/i },
   {
     name: "Env var or secret prefix",
     regex: new RegExp(
@@ -92,19 +96,35 @@ const WARRANTY_HYPE_RULES: Array<{ name: string; regex: RegExp }> = [
   { name: "absolute reliability claim", regex: /\bnever fails\b|\bzero risk\b|\bbug-free\b|\btamper-proof\b|\bunbreakable\b/i },
 ];
 
+function stripLegalWarrantyDisclaimer(text: string): string {
+  return text.replace(/without express or implied warranties, uptime SLA, or liability/gi, "");
+}
+
 describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", () => {
   beforeAll(() => {
     mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
     buildDocsSite();
   });
 
-  it("covers every Markdown file in content/ and validates all 5 Markdoc pages with zero errors", () => {
+  it("covers every Markdown file in content/ and validates all 8 Markdoc pages with zero errors", () => {
     const diskContentFiles = walkFiles(CONTENT_DIR)
       .map((file) => relative(CONTENT_DIR, file).replace(/\\/g, "/"))
       .sort();
     const configuredFiles = DOC_PAGES.map((p) => p.sourceFile).sort();
     expect(diskContentFiles).toEqual(configuredFiles);
-    expect(DOC_PAGES).toHaveLength(5);
+    expect(DOC_PAGES).toHaveLength(8);
+
+    const expectedRoutes = [
+      "/",
+      "/concepts/deterministic-ripple",
+      "/guides/signin-and-github-sync",
+      "/guides/decision-ledger",
+      "/guides/offline-verification",
+      "/guides/chanakya-reviews",
+      "/guides/remote-mcp-server",
+      "/guides/security-and-trust",
+    ];
+    expect(DOC_PAGES.map((p) => p.routePath)).toEqual(expectedRoutes);
 
     for (const page of DOC_PAGES) {
       const raw = readFileSync(resolve(CONTENT_DIR, page.sourceFile), "utf8");
@@ -127,17 +147,17 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       for (const block of blocks) {
         totalDiagrams += 1;
         const structural = validateMermaidSyntax(block);
-        expect(structural.valid, structural.errors.join("; ")).toBe(true);
+        expect(structural.valid, `${page.sourceFile}: ${structural.errors.join("; ")}`).toBe(true);
 
         const parsed = await mermaid.parse(block);
         expect(parsed).toBeTruthy();
       }
     }
 
-    expect(totalDiagrams).toBeGreaterThanOrEqual(1);
+    expect(totalDiagrams).toBeGreaterThanOrEqual(4);
   });
 
-  it("emits HTML pages, raw .md mirrors, fonts, llms.txt, llms-full.txt, sitemap.xml, and robots.txt", () => {
+  it("emits all 8 HTML pages, raw .md mirrors, AEO metadata, symmetric 2-row footer, favicon, and headers", () => {
     const requiredArtifacts = [
       "index.html",
       "404.html",
@@ -158,6 +178,32 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(statSync(fullPath).size, `Empty dist artifact: ${relPath}`).toBeGreaterThan(0);
     }
 
+    // Stale temporary favicon must be removed from public/ and never copied to dist/.
+    expect(existsSync(resolve(PUBLIC_DIR, "favicon-from-app.svg"))).toBe(false);
+    expect(existsSync(resolve(DIST_DIR, "favicon-from-app.svg"))).toBe(false);
+
+    // Unified light/dark unboxed SVG favicon invariants.
+    const faviconSvg = readFileSync(resolve(DIST_DIR, "favicon.svg"), "utf8");
+    expect(faviconSvg).toContain('viewBox="0 0 32 32"');
+    expect(faviconSvg).toContain("prefers-color-scheme: dark");
+    expect(faviconSvg).toContain("#F8FAFC");
+    expect(faviconSvg).toContain("#635BFF");
+    expect(faviconSvg).not.toMatch(/<rect\b/i);
+
+    // Security and cache headers invariants.
+    const headersTxt = readFileSync(resolve(DIST_DIR, "_headers"), "utf8");
+    expect(headersTxt).toContain("X-Content-Type-Options: nosniff");
+    expect(headersTxt).toContain("Referrer-Policy: strict-origin-when-cross-origin");
+    expect(headersTxt).toContain("X-Frame-Options: DENY");
+    expect(headersTxt).toContain("Permissions-Policy: camera=(), microphone=(), geolocation=()");
+    expect(headersTxt).toMatch(/\/fonts\/\*[\s\S]*Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
+    expect(headersTxt).toMatch(/\/assets\/\*[\s\S]*Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
+    expect(headersTxt).toMatch(/\/\*\.html[\s\S]*Cache-Control:\s*public,\s*max-age=300,\s*must-revalidate/);
+    expect(headersTxt).toMatch(/\/llms\.txt[\s\S]*Cache-Control:\s*public,\s*max-age=300,\s*must-revalidate/);
+    expect(headersTxt).toMatch(/\/llms-full\.txt[\s\S]*Cache-Control:\s*public,\s*max-age=300,\s*must-revalidate/);
+    expect(headersTxt).toMatch(/\/sitemap\.xml[\s\S]*Cache-Control:\s*public,\s*max-age=300,\s*must-revalidate/);
+    expect(headersTxt).toMatch(/\/robots\.txt[\s\S]*Cache-Control:\s*public,\s*max-age=300,\s*must-revalidate/);
+
     const llmsTxt = readFileSync(resolve(DIST_DIR, "llms.txt"), "utf8");
     const llmsFullTxt = readFileSync(resolve(DIST_DIR, "llms-full.txt"), "utf8");
     const sitemapXml = readFileSync(resolve(DIST_DIR, "sitemap.xml"), "utf8");
@@ -170,7 +216,10 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     expect(robotsTxt).toContain("User-agent: Google-Extended");
     expect(robotsTxt).toContain("Sitemap: https://docs.gitpmx.com/sitemap.xml");
 
-    for (const page of DOC_PAGES) {
+    const seenTitles = new Set<string>();
+    const seenDescriptions = new Set<string>();
+
+    for (const [index, page] of DOC_PAGES.entries()) {
       const htmlPath = resolve(DIST_DIR, page.htmlOut);
       const mdMirrorPath = resolve(DIST_DIR, page.mdOut);
       expect(existsSync(htmlPath), `Missing HTML: ${page.htmlOut}`).toBe(true);
@@ -188,42 +237,118 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(html).toContain(
         '<link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />',
       );
+      expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
       expect(html).toContain(`<link rel="canonical" href="${canonical}" />`);
       expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${mdUrl}" />`);
+      expect(html).toContain('<meta property="og:title"');
+      expect(html).toContain('<meta property="og:description"');
+      expect(html).toContain(`<meta property="og:url" content="${canonical}" />`);
       expect(html).toContain("View as Markdown (.md)");
       expect(html).toContain('"@type":"TechArticle"');
-      expect(html).toContain("Sai Srikanth Madugula");
       expect(html).toContain('id="theme-toggle"');
 
-      // Legal footer rules: Terms first, then Privacy, plus exact agreement text.
-      const termsIdx = html.indexOf('href="https://gitpmx.com/terms"');
-      const privacyIdx = html.indexOf('href="https://gitpmx.com/privacy"');
-      expect(termsIdx).toBeGreaterThan(-1);
-      expect(privacyIdx).toBeGreaterThan(termsIdx);
-
       const parsedDoc = new DOMParser().parseFromString(html, "text/html");
+
+      // Unique title and description per page.
+      const titleText = parsedDoc.title.trim();
+      expect(titleText.length).toBeGreaterThan(5);
+      expect(seenTitles.has(titleText), `Duplicate title: ${titleText}`).toBe(false);
+      seenTitles.add(titleText);
+
+      const descContent = parsedDoc.querySelector('meta[name="description"]')?.getAttribute("content")?.trim() ?? "";
+      expect(descContent.length).toBeGreaterThan(15);
+      expect(seenDescriptions.has(descContent), `Duplicate description on ${page.routePath}`).toBe(false);
+      seenDescriptions.add(descContent);
+
+      // Sidebar includes every page link.
+      for (const navPage of DOC_PAGES) {
+        expect(
+          parsedDoc.querySelector(`#sidebar-nav a[href="${navPage.routePath}"]`),
+          `Missing sidebar link ${navPage.routePath} on ${page.routePath}`,
+        ).not.toBeNull();
+      }
+
+      // Previous/Next pager links match DOC_PAGES sequence.
+      if (index > 0) {
+        const prevRoute = DOC_PAGES[index - 1]!.routePath;
+        expect(parsedDoc.querySelector(`.doc-pager a[href="${prevRoute}"]`)).not.toBeNull();
+      }
+      if (index < DOC_PAGES.length - 1) {
+        const nextRoute = DOC_PAGES[index + 1]!.routePath;
+        expect(parsedDoc.querySelector(`.doc-pager a[href="${nextRoute}"]`)).not.toBeNull();
+      }
+
+      // Symmetric 2-row footer checks.
+      const footers = parsedDoc.querySelectorAll("footer");
+      expect(footers).toHaveLength(1);
+      const footerHtml = footers[0]!.outerHTML;
+      expect(footerHtml).toContain("BETA");
+      expect(footerHtml).toContain("Sai Srikanth Madugula");
+      expect(footerHtml).toContain('href="mailto:support@gitpmx.com"');
+      expect(footerHtml).toContain('href="/"');
+      expect(footerHtml).toContain('href="https://gitpmx.com"');
+      expect(footerHtml).toContain('href="https://gitpmx.com/about"');
+      expect(footerHtml).toContain('href="/llms.txt"');
+      expect(footerHtml).toContain('href="/llms-full.txt"');
+      expect(footerHtml).toContain('href="/sitemap.xml"');
+      expect(footerHtml).toContain('href="https://x.com/GitPMX"');
+      expect(footerHtml).toContain('aria-label="GitPMX on X"');
+      expect(footerHtml).toContain('href="https://www.linkedin.com/company/gitpmx"');
+      expect(footerHtml).toContain('aria-label="GitPMX on LinkedIn"');
+
+      // Terms must appear before Privacy in both Row 1 links and Row 2 legal notice.
+      const footerNavHtml = parsedDoc.querySelector(".footer-links")?.innerHTML ?? "";
+      const navTermsIdx = footerNavHtml.indexOf('href="https://gitpmx.com/terms"');
+      const navPrivacyIdx = footerNavHtml.indexOf('href="https://gitpmx.com/privacy"');
+      expect(navTermsIdx).toBeGreaterThan(-1);
+      expect(navPrivacyIdx).toBeGreaterThan(navTermsIdx);
+
+      const legalHtml = parsedDoc.querySelector(".footer-legal")?.innerHTML ?? "";
+      const legalTermsIdx = legalHtml.indexOf('href="https://gitpmx.com/terms"');
+      const legalPrivacyIdx = legalHtml.indexOf('href="https://gitpmx.com/privacy"');
+      expect(legalTermsIdx).toBeGreaterThan(-1);
+      expect(legalPrivacyIdx).toBeGreaterThan(legalTermsIdx);
+
       const legalText = parsedDoc
         .querySelector(".footer-legal")
         ?.textContent?.replace(/\s+/g, " ")
         .trim();
-      expect(legalText).toBe(
-        "By using GitPMX, you agree to our Terms of Service and acknowledge our Privacy Policy.",
-      );
+      expect(legalText).toBe(EXPECTED_PUBLIC_BETA_NOTICE);
 
       expect(llmsTxt).toContain(mdUrl);
       expect(llmsFullTxt).toContain(canonical);
       expect(sitemapXml).toContain(`<loc>${canonical}</loc>`);
     }
 
+    // Check 404.html parity for favicon and footer.
+    const notFoundHtml = readFileSync(resolve(DIST_DIR, "404.html"), "utf8");
+    expect(notFoundHtml).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
+    expect(notFoundHtml).toContain("Public Beta Notice:");
+    expect(notFoundHtml).toContain('aria-label="GitPMX on X"');
+    expect(notFoundHtml).toContain('aria-label="GitPMX on LinkedIn"');
+
+    // WCAG badge contrast tokens and Mermaid scroll rules.
     const css = readFileSync(resolve(DIST_DIR, "styles.css"), "utf8");
     expect(css).toContain("--bg: #0b0f17;");
     expect(css).toContain("--accent: #635bff;");
+    expect(css).toContain("--badge-bg: #eef2ff;");
+    expect(css).toContain("--badge-text: #4338ca;");
+    expect(css).toContain("--badge-border: #c7d2fe;");
+    expect(css).toContain("overflow-x: auto;");
+    expect(css).toContain("min-width: 640px;");
+
+    // Mermaid theme config emitted on diagram pages.
+    const decisionLedgerHtml = readFileSync(resolve(DIST_DIR, "guides/decision-ledger.html"), "utf8");
+    expect(decisionLedgerHtml).toContain("DARK_THEME");
+    expect(decisionLedgerHtml).toContain("LIGHT_THEME");
+    expect(decisionLedgerHtml).toContain("useMaxWidth: false");
+    expect(decisionLedgerHtml).toContain("mermaid.render");
   });
 
   it("contains zero em/en dashes, forbidden internal strings, secrets, Windows paths, or warranty hype across content/, src/, public/, and dist/", () => {
     const scanRoots = [CONTENT_DIR, SRC_DIR, PUBLIC_DIR, DIST_DIR];
     const filesToScan = scanRoots.flatMap((dir) => walkFiles(dir)).filter(isTextFile);
-    expect(filesToScan.length).toBeGreaterThan(10);
+    expect(filesToScan.length).toBeGreaterThan(15);
 
     for (const filePath of filesToScan) {
       const rel = relative(ROOT_DIR, filePath).replace(/\\/g, "/");
@@ -253,8 +378,9 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
         (rel.startsWith("dist/") && !rel.endsWith("OFL.txt"));
 
       if (isUserFacingDocOrSource) {
+        const sanitized = stripLegalWarrantyDisclaimer(content);
         for (const rule of WARRANTY_HYPE_RULES) {
-          expect(rule.regex.test(content), `${rel} contains ${rule.name}`).toBe(false);
+          expect(rule.regex.test(sanitized), `${rel} contains ${rule.name}`).toBe(false);
         }
       }
     }
@@ -262,12 +388,12 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
 
   it("rejects malformed Markdoc tags, invalid frontmatter, and broken Mermaid syntax", () => {
     expect(() =>
-      compileMarkdocDocument("---\ntitle: \"Bad\"\n---\n\nBody"),
+      compileMarkdocDocument('---\ntitle: "Bad"\n---\n\nBody'),
     ).toThrow(/frontmatter/i);
 
     expect(() =>
       compileMarkdocDocument(
-        "---\ntitle: \"Bad Tag\"\ndescription: \"Desc test text.\"\naudience: \"PMs\"\nupdated: \"2026-12-18\"\n---\n\n{% unknown_tag /%}",
+        '---\ntitle: "Bad Tag"\ndescription: "Desc test text."\naudience: "PMs"\nupdated: "2026-12-18"\n---\n\n{% unknown_tag /%}',
       ),
     ).toThrow(/Markdoc validation failed/i);
 

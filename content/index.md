@@ -55,6 +55,9 @@ External model calls MUST fail closed when active user consent is absent or revo
 ## Where to Go Next
 
 - [Deterministic Ripple Engine](/concepts/deterministic-ripple): Trace upstream and downstream dependencies and catch contract drift without AI.
-- [Decision Ledger & Audit Trails](/guides/decision-ledger): Inspect SHA-256 hash chaining and verify `gitpmx.audit.v1` bundles offline.
+- [Sign-In & Progressive GitHub Sync](/guides/signin-and-github-sync): Start with GitHub, Google, or Email/Password and opt into `product/` folder sync when ready.
+- [Decision Ledger & Audit Trails](/guides/decision-ledger): Inspect SHA-256 hash chaining and ledger-first baseline sealing.
+- [Offline Decision Ledger Verification](/guides/offline-verification): Verify exported `gitpmx.audit.v1` bundles locally at `verify.gitpmx.com` or with Web Crypto.
 - [Chanakya Consent-Gated Reviews](/guides/chanakya-reviews): Add evidence-grounded semantic reviews backed by `SOUL.md` and `TASTE.md`.
+- [Remote MCP Server](/guides/remote-mcp-server): Call four deterministic tools over stateless Streamable HTTP at `https://mcp.gitpmx.com/mcp`.
 - [Security, Isolation & Trust](/guides/security-and-trust): Review tenant isolation, explicit consent rules, and legal disclosures.
