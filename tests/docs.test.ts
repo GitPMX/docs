@@ -65,7 +65,6 @@ const FORBIDDEN_INTERNAL_AND_SECRET_RULES: Array<{ name: string; regex: RegExp }
   { name: "Internal updates domain", regex: /\bupdates\.gitpmx\.com\b/i },
   { name: "Internal Bitwarden reference", regex: /\bbitwarden\b/i },
   { name: "Internal Bigin reference", regex: /\bbigin\b/i },
-  { name: "Personal domain saimadugula.com", regex: /\bsaimadugula\.com\b/i },
   { name: "Internal skill prefix", regex: /\bSKILL\.md\b|\bmodern-web-guidance\b/i },
   {
     name: "Env var or secret prefix",
@@ -286,12 +285,24 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(headerLlmsIdx).toBeGreaterThan(-1);
       expect(headerVerifyIdx).toBeGreaterThan(headerLlmsIdx);
 
+      const jsonLdText = parsedDoc.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
+      const jsonLd = JSON.parse(jsonLdText) as { author?: { name?: string; url?: string } };
+      expect(jsonLd.author?.name).toBe("Sai Srikanth Madugula");
+      expect(jsonLd.author?.url).toBe("https://www.saimadugula.com");
+
       // Symmetric 2-row footer checks.
       const footers = parsedDoc.querySelectorAll("footer");
       expect(footers).toHaveLength(1);
       const footerHtml = footers[0]!.outerHTML;
       expect(footerHtml).toContain("BETA");
       expect(footerHtml).toContain("Sai Srikanth Madugula");
+      const footerCreatorLink = footers[0]!.querySelector(
+        'a.footer-creator-link[href="https://www.saimadugula.com"]',
+      );
+      expect(footerCreatorLink, `Missing footer creator link on ${page.routePath}`).not.toBeNull();
+      expect(footerCreatorLink?.textContent?.trim()).toBe("Sai Srikanth Madugula");
+      expect(footerCreatorLink?.getAttribute("target")).toBe("_blank");
+      expect(footerCreatorLink?.getAttribute("rel")).toBe("noopener noreferrer");
       expect(footerHtml).toContain('href="mailto:support@gitpmx.com"');
       expect(footerHtml).toContain('href="/"');
       expect(footerHtml).toContain('href="https://gitpmx.com"');
@@ -333,13 +344,33 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(sitemapXml).toContain(`<loc>${canonical}</loc>`);
     }
 
+    expect(llmsTxt).toContain("> Creator: [Sai Srikanth Madugula](https://www.saimadugula.com)");
+    expect(llmsFullTxt).toContain("> Creator: [Sai Srikanth Madugula](https://www.saimadugula.com)");
+
     // Check 404.html parity for favicon and footer.
     const notFoundHtml = readFileSync(resolve(DIST_DIR, "404.html"), "utf8");
     expect(notFoundHtml).toContain('<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />');
     expect(notFoundHtml).toContain('href="https://verify.gitpmx.com"');
+    expect(notFoundHtml).toContain(
+      'href="https://www.saimadugula.com" target="_blank" rel="noopener noreferrer" class="footer-creator-link">Sai Srikanth Madugula</a>',
+    );
     expect(notFoundHtml).toContain("Public Beta Notice:");
     expect(notFoundHtml).toContain('aria-label="GitPMX on X"');
     expect(notFoundHtml).toContain('aria-label="GitPMX on LinkedIn"');
+
+    // Built security-and-trust page hyperlinks creator name to personal site.
+    const securityHtml = readFileSync(resolve(DIST_DIR, "guides/security-and-trust.html"), "utf8");
+    const securityDoc = new DOMParser().parseFromString(securityHtml, "text/html");
+    const securityCreatorLink = securityDoc.querySelector(
+      'main .doc-prose a[href="https://www.saimadugula.com"]',
+    );
+    expect(securityCreatorLink).not.toBeNull();
+    expect(securityCreatorLink?.textContent?.trim()).toBe("Sai Srikanth Madugula");
+    expect(securityCreatorLink?.getAttribute("target")).toBe("_blank");
+    expect(securityCreatorLink?.getAttribute("rel")).toBe("noopener noreferrer");
+
+    const securityMd = readFileSync(resolve(DIST_DIR, "guides/security-and-trust.md"), "utf8");
+    expect(securityMd).toContain("[Sai Srikanth Madugula](https://www.saimadugula.com)");
 
     // WCAG badge contrast tokens, solid header, anti-sliver skip-link, thin sidebar scrollbar, and responsive Mermaid SVGs.
     const css = readFileSync(resolve(DIST_DIR, "styles.css"), "utf8");

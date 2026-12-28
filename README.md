@@ -26,4 +26,4 @@ Welcome to the official public documentation for **GitPMX** (`https://gitpmx.com
 
 Have feedback, a bug report, or a feature idea?
 - Open an issue right here in **[GitPMX/docs/issues](https://github.com/GitPMX/docs/issues)**.
-- Email us directly at `support@gitpmx.com` or reach founder Sai Srikanth Madugula at `sai@gitpmx.com`.
+- Email us directly at `support@gitpmx.com` or reach founder [Sai Srikanth Madugula](https://www.saimadugula.com) at `sai@gitpmx.com`.
