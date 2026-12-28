@@ -1,6 +1,6 @@
 # Security & Privacy Overview
 
-GitPMX is currently in **Public Beta** and operated by founder **Sai Srikanth Madugula**.
+GitPMX is currently in **Public Beta** and operated by founder **[Sai Srikanth Madugula](https://www.saimadugula.com)**.
 
 ## Security Model
 

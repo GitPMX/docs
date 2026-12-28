@@ -4,6 +4,7 @@ import {
   BRAND_NAME,
   CONTACT_EMAIL,
   CREATOR_NAME,
+  CREATOR_URL,
   DOC_PAGES,
   DOC_SECTIONS,
   GITHUB_DOCS_URL,
@@ -124,7 +125,7 @@ function renderFooter(): string {
           <span>GitPM<span class="brand-accent">X</span></span>
           <span class="beta-pill">BETA</span>
         </a>
-        <span class="footer-meta">Created by ${escapeHtml(CREATOR_NAME)} &middot; <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></span>
+        <span class="footer-meta">Created by <a href="${CREATOR_URL}" target="_blank" rel="noopener noreferrer" class="footer-creator-link">${escapeHtml(CREATOR_NAME)}</a> &middot; <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></span>
       </div>
       <nav aria-label="Footer navigation" class="footer-links">
         <a href="/">Docs</a>
@@ -414,6 +415,7 @@ export function renderDocPageHtml(
     author: {
       "@type": "Person",
       name: CREATOR_NAME,
+      url: CREATOR_URL,
     },
     publisher: {
       "@type": "Organization",

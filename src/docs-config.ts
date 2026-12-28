@@ -3,6 +3,7 @@ export const APP_ORIGIN = "https://gitpmx.com";
 export const SITE_NAME = "GitPMX Docs";
 export const BRAND_NAME = "GitPMX";
 export const CREATOR_NAME = "Sai Srikanth Madugula";
+export const CREATOR_URL = "https://www.saimadugula.com";
 export const CONTACT_EMAIL = "support@gitpmx.com";
 export const GITHUB_DOCS_URL = "https://github.com/GitPMX/docs";
 export const ABOUT_URL = "https://gitpmx.com/about";

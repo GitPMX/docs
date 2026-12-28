@@ -5,7 +5,7 @@ audience: "Founders, Security Reviewers, Engineering Teams"
 updated: "2026-12-18"
 ---
 
-GitPMX is operated by founder Sai Srikanth Madugula and designed around a simple boundary: your product specifications belong to your workspace, core deterministic checks execute without external AI calls, and every change-assurance record can be exported in open plain-text formats.
+GitPMX is operated by founder [Sai Srikanth Madugula](https://www.saimadugula.com) and designed around a simple boundary: your product specifications belong to your workspace, core deterministic checks execute without external AI calls, and every change-assurance record can be exported in open plain-text formats.
 
 ## Tenant Isolation and Access Controls
 
