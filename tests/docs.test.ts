@@ -178,7 +178,8 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(statSync(fullPath).size, `Empty dist artifact: ${relPath}`).toBeGreaterThan(0);
     }
 
-    // Stale temporary favicon must be removed from public/ and never copied to dist/.
+    // Stale temporary favicon and contract reference directory must not exist in the repository or dist/.
+    expect(existsSync(resolve(ROOT_DIR, "_ref"))).toBe(false);
     expect(existsSync(resolve(PUBLIC_DIR, "favicon-from-app.svg"))).toBe(false);
     expect(existsSync(resolve(DIST_DIR, "favicon-from-app.svg"))).toBe(false);
 
@@ -340,7 +341,7 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     expect(notFoundHtml).toContain('aria-label="GitPMX on X"');
     expect(notFoundHtml).toContain('aria-label="GitPMX on LinkedIn"');
 
-    // WCAG badge contrast tokens, clean header, off-canvas skip-link, thin sidebar scrollbar, and responsive Mermaid SVGs.
+    // WCAG badge contrast tokens, solid header, anti-sliver skip-link, thin sidebar scrollbar, and responsive Mermaid SVGs.
     const css = readFileSync(resolve(DIST_DIR, "styles.css"), "utf8");
     expect(css).toContain("--bg: #0b0f17;");
     expect(css).toContain("--header-bg: #0b0f17;");
@@ -349,15 +350,64 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     expect(css).toContain("--badge-bg: #eef2ff;");
     expect(css).toContain("--badge-text: #4338ca;");
     expect(css).toContain("--badge-border: #c7d2fe;");
-    expect(css).toContain(".skip-link");
-    expect(css).toContain("top: -120px;");
-    expect(css).toContain("pointer-events: none;");
+
+    const skipLinkMatch = css.match(/\.skip-link\s*\{([^}]*)\}/);
+    expect(skipLinkMatch).not.toBeNull();
+    const skipLinkRule = skipLinkMatch![1]!;
+    expect(skipLinkRule).toContain("position: fixed;");
+    expect(skipLinkRule).toContain("width: 1px;");
+    expect(skipLinkRule).toContain("height: 1px;");
+    expect(skipLinkRule).toContain("padding: 0;");
+    expect(skipLinkRule).toContain("margin: -1px;");
+    expect(skipLinkRule).toContain("overflow: hidden;");
+    expect(skipLinkRule).toContain("clip-path: inset(50%);");
+    expect(skipLinkRule).toContain("white-space: nowrap;");
+    expect(skipLinkRule).toContain("border: 0;");
+    expect(css).toContain(".skip-link:focus-visible");
+    expect(css).not.toContain("top: -120px;");
+
+    const headerMatch = css.match(/\.site-header\s*\{([^}]*)\}/);
+    expect(headerMatch).not.toBeNull();
+    const headerRule = headerMatch![1]!;
+    expect(headerRule).toContain("border-bottom: 1px solid var(--border);");
+    expect(headerRule).toContain("background: var(--header-bg);");
+    expect(headerRule).toContain("background-image: none;");
+    expect(headerRule).toContain("backdrop-filter: none;");
+    const backdropFilterValues = Array.from(css.matchAll(/backdrop-filter\s*:\s*([^;]+)/gi), (m) =>
+      m[1]!.trim().toLowerCase(),
+    );
+    expect(backdropFilterValues).toEqual(["none"]);
+
     expect(css).toContain("scrollbar-width: thin;");
-    expect(css).not.toContain("backdrop-filter:");
     expect(css).toContain("overflow-x: auto;");
     expect(css).not.toContain("min-width: 640px;");
     expect(css).toContain("max-width: 100%;");
     expect(css).toContain("height: auto;");
+
+    // Offline verification guide matches the 15 flat gitpmx.decision.v1 payload fields.
+    const offlineGuide = readFileSync(resolve(CONTENT_DIR, "guides/offline-verification.md"), "utf8");
+    expect(offlineGuide).toContain('SHA-256("GENESIS:" + workspace_id)');
+    expect(offlineGuide).toContain("gitpmx.decision.v1");
+    expect(offlineGuide).not.toMatch(/\bentry\.payload\b/);
+    for (const field of [
+      "schema_version",
+      "workspace_id",
+      "seq_num",
+      "spec_id",
+      "spec_key",
+      "spec_version",
+      "spec_content_sha256",
+      "decision_type",
+      "actor_id",
+      "actor_role",
+      "summary",
+      "ripple_impact",
+      "agent_diff_ref",
+      "eval_result",
+      "recorded_at",
+    ]) {
+      expect(offlineGuide, `offline-verification.md missing payload field ${field}`).toContain(field);
+    }
 
     // Mermaid theme config emitted on diagram pages.
     const decisionLedgerHtml = readFileSync(resolve(DIST_DIR, "guides/decision-ledger.html"), "utf8");
