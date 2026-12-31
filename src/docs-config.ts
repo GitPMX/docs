@@ -11,6 +11,7 @@ export const TERMS_URL = "https://gitpmx.com/terms";
 export const PRIVACY_URL = "https://gitpmx.com/privacy";
 export const X_URL = "https://x.com/GitPMX";
 export const LINKEDIN_URL = "https://www.linkedin.com/company/gitpmx";
+export const MCP_ORIGIN = "https://mcp.gitpmx.com";
 export const MCP_ENDPOINT_URL = "https://mcp.gitpmx.com/mcp";
 export const VERIFIER_URL = "https://verify.gitpmx.com";
 

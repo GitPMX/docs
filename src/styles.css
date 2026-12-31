@@ -3,7 +3,9 @@
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
-  src: url("/fonts/SpaceGrotesk-VariableFont_wght.ttf") format("truetype");
+  src:
+    url("/fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2"),
+    url("/fonts/SpaceGrotesk-VariableFont_wght.ttf") format("truetype");
 }
 
 :root {
@@ -64,6 +66,7 @@ html:not(.dark) {
 }
 
 html {
+  color-scheme: dark;
   background-color: var(--bg);
   color: var(--text);
   font-family: "Space Grotesk", sans-serif;
@@ -72,11 +75,17 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+html:not(.dark) {
+  color-scheme: light;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  font-size: 1rem;
+  line-height: 1.6;
   background-color: var(--bg);
   color: var(--text);
 }
@@ -211,6 +220,14 @@ button:focus-visible,
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .header-link {
@@ -229,6 +246,12 @@ button:focus-visible,
 .header-link:hover {
   background: var(--bg-surface);
   color: var(--text);
+}
+
+.header-link.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .header-cta {
@@ -452,11 +475,12 @@ html:not(.dark) .theme-icon-moon {
 
 .doc-title {
   margin: 0 0 0.6rem;
-  font-size: clamp(1.75rem, 3vw, 2.3rem);
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
   font-weight: 700;
   line-height: 1.18;
   letter-spacing: -0.025em;
   color: var(--text);
+  overflow-wrap: break-word;
 }
 
 .doc-description {
@@ -488,14 +512,15 @@ html:not(.dark) .theme-icon-moon {
 /* Prose */
 .doc-prose {
   font-size: 1rem;
-  line-height: 1.7;
+  line-height: 1.6;
   color: var(--text-soft);
+  overflow-wrap: break-word;
 }
 
 .doc-prose h2 {
   margin: 2.1rem 0 0.75rem;
   padding-top: 0.5rem;
-  font-size: 1.35rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: -0.015em;
@@ -560,12 +585,14 @@ html:not(.dark) .theme-icon-moon {
 .doc-prose code {
   font-family: ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 0.86em;
+  font-size: 0.875rem;
   padding: 0.15em 0.4em;
   border-radius: 5px;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .doc-prose blockquote {
@@ -694,6 +721,8 @@ html:not(.dark) .theme-icon-moon {
   padding: 0;
   color: #e5e7eb;
   font-size: inherit;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .mermaid-card {
@@ -1048,5 +1077,63 @@ html:not(.dark) .mermaid-card pre.mermaid .nodeLabel span {
   .pager-card.is-next {
     grid-column: 1;
     text-align: left;
+  }
+}
+
+@media (max-width: 639px) {
+  .header-inner {
+    padding: 0 12px;
+    gap: 0.5rem;
+  }
+
+  .header-left {
+    gap: 0.45rem;
+  }
+
+  .mobile-menu-btn,
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .brand-link {
+    gap: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .brand-badge {
+    font-size: 0.65rem;
+    padding: 0.14rem 0.4rem;
+  }
+
+  .header-actions,
+  .header-nav {
+    gap: 0.4rem;
+  }
+
+  .header-cta {
+    padding: 0.36rem 0.62rem;
+    font-size: 0.8rem;
+  }
+
+  .docs-shell {
+    padding: 1.25rem 12px 2.25rem;
+  }
+
+  .footer-inner {
+    padding: 1.25rem 12px;
+  }
+
+  .doc-prose blockquote,
+  .pager-card,
+  .code-card pre,
+  .mermaid-card pre.mermaid {
+    padding: 16px;
   }
 }

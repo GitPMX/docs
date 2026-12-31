@@ -10,7 +10,7 @@ GitPMX is a Public Beta web application at https://gitpmx.com that connects plai
 
 ## Key Links
 - [GitPMX App](https://gitpmx.com): Live Public Beta workspace.
-- [Full Machine Reference](https://gitpmx.com/llms-full.txt): Detailed architecture, data guarantees, and FAQ.
+- [Full Machine Reference](https://gitpmx.com/llms-full.txt): Detailed architecture, data integrity controls, and FAQ.
 - [Public Documentation](https://github.com/GitPMX/docs): Spec formats, RFC 8785 verification guide, PM Evals methodology, and public issue tracker.
 - [Privacy Policy](https://gitpmx.com/privacy): Public Beta privacy disclosures and data portability.
 - [Terms of Service](https://gitpmx.com/terms): Public Beta terms and limitation of liability.

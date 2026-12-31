@@ -1,6 +1,6 @@
 # GitPMX Public Beta Changelog
 
-## 2026-12-12 — Public Beta (Slices 1–4 Live)
+## 2026-12-12 - Public Beta (Initial Release)
 - **Interactive Product Tree:** Visual Mindmap + clickable Mermaid (`strict` mode) with 2x DPI PNG/JPEG exports.
 - **Immutable Approved Baselines & Draft Change Proposals:** Freeze versioned baselines and run persisted deterministic ripple impact assessments without mutating approved specs.
 - **Decision Ledger:** Append-only RFC 8785 + Web Crypto SHA-256 hash chain with `gitpmx.audit.v1` JSON export and crypto-agile schema metadata.

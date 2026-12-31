@@ -1,11 +1,13 @@
 ---
 title: "Remote MCP Server"
-description: "Connect MCP-compatible clients to the stateless Streamable HTTP endpoint at https://mcp.gitpmx.com/mcp for four deterministic GitPMX tools."
+description: "Connect MCP-compatible clients to the stateless Streamable HTTP JSON-RPC 2.0 endpoint at https://mcp.gitpmx.com/mcp for four deterministic GitPMX tools."
 audience: "Forward Deployed Engineers, AI Tool Builders, Product Engineering Teams"
-updated: "2026-12-19"
+updated: "2026-12-31"
 ---
 
-The GitPMX Remote MCP Server exposes four deterministic verification and documentation tools over a stateless Streamable HTTP endpoint at `https://mcp.gitpmx.com/mcp`. MCP-compatible clients such as Claude, Cursor, ChatGPT, and IDE coding agents can call these tools directly without sending workspace credentials or invoking external AI models inside GitPMX.
+The GitPMX Remote MCP Server exposes four deterministic verification and documentation tools over a stateless Streamable HTTP JSON-RPC 2.0 endpoint at `https://mcp.gitpmx.com/mcp`. MCP-compatible clients such as Claude Code, Cursor, ChatGPT, and IDE coding agents can call these tools directly without sending workspace credentials or invoking external AI models inside GitPMX.
+
+> **Live Server & Tool Catalog:** Visit [mcp.gitpmx.com](https://mcp.gitpmx.com) for live server status, an interactive overview, and the complete tool catalog.
 
 ## Stateless Request Flow
 
@@ -25,14 +27,31 @@ flowchart TD
 
 ## Endpoint Details
 
-- **Transport:** Stateless Streamable HTTP (no sticky server session state required).
-- **URL:** `https://mcp.gitpmx.com/mcp`
+- **Live overview & status:** [https://mcp.gitpmx.com](https://mcp.gitpmx.com)
+- **Transport:** Stateless Streamable HTTP with `JSON-RPC 2.0` (no sticky server session state required).
+- **Payload cap:** `512 KB` maximum request payload size.
 - **Execution model:** Deterministic local computation inside the request lifecycle. The endpoint does not store submitted specification drafts, `gitpmx.audit.v1` bundles, or workspace secrets across requests.
 - **External AI calls:** None. All four tools run deterministic validation, traversal, hashing, or docs lookup.
 
-## Client Configuration Example
+Copy the Streamable HTTP JSON-RPC 2.0 endpoint URL:
 
-Add the endpoint to any MCP client that supports remote Streamable HTTP servers:
+```text
+https://mcp.gitpmx.com/mcp
+```
+
+## Client Configuration Examples
+
+### Claude Code CLI
+
+Add the remote server with a single command:
+
+```bash
+claude mcp add --transport http gitpmx https://mcp.gitpmx.com/mcp
+```
+
+### Cursor (`mcp.json`)
+
+Add the endpoint to your Cursor `mcp.json` (or any MCP client that supports remote Streamable HTTP servers):
 
 ```json
 {
@@ -58,7 +77,7 @@ Add the endpoint to any MCP client that supports remote Streamable HTTP servers:
 To keep responses predictable and protect service availability, every call passes strict boundary checks before tool execution:
 
 - **Explicit schema validation:** Unknown fields, missing required properties, and mismatched types fail closed with structured validation errors.
-- **Bounded request sizes:** Large arbitrary blobs, oversized query strings, and excessive artifact counts are rejected before parsing or traversal.
+- **Bounded request sizes:** Requests over the `512 KB` payload cap, oversized query strings, and excessive artifact counts are rejected before parsing or traversal.
 - **Bounded graph traversal:** `analyze_spec_ripple` enforces cycle detection and finite depth and node caps (matching the [Deterministic Ripple Engine](/concepts/deterministic-ripple) defaults of `maxDepth = 3` and `maxNodes = 100`).
 - **Diagram safety checks:** `validate_mermaid_diagram` inspects plain-text diagram syntax structurally without executing embedded scripts.
 - **Public documentation scope:** `search_gitpmx_docs` indexes published GitPMX documentation only and has zero access to private tenant workspaces.
