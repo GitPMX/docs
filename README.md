@@ -1,6 +1,6 @@
 # GitPMX Documentation & Public Issue Tracker
 
-Welcome to the official public documentation for **GitPMX** (`https://gitpmx.com`) — an Audit-Grade Spec & Decision Ledger for AI-Native Product Engineering.
+Welcome to the official public documentation for **GitPMX** (`https://gitpmx.com`), an Audit-Grade Spec & Decision Ledger for AI-Native Product Engineering.
 
 > **Status:** Public Beta · **Website:** https://gitpmx.com · **LLM Reference:** https://gitpmx.com/llms.txt · **Contact:** `support@gitpmx.com`
 
@@ -15,12 +15,12 @@ Welcome to the official public documentation for **GitPMX** (`https://gitpmx.com
 
 ## Documentation Index
 
-- **[Plain-Text Artifact Formats](./docs/SPEC_FORMAT.md)** — Canonical `.md`, `.feature`, `.mmd`, `SOUL.md`, and `TASTE.md` conventions.
-- **[Decision Ledger Verification Spec (RFC 8785 + SHA-256)](./docs/VERIFICATION_RFC8785.md)** — How to independently verify exported `gitpmx.audit.v1` JSON bundles.
-- **[PM Evals Methodology](./docs/BENCHMARK_METHODOLOGY.md)** — Metrics (`Precision@K`, `Recall@K`, `F1@K`, Mechanical Evidence Validity) and experimental design.
-- **[Security & Privacy](./docs/SECURITY.md)** — Isolation model, consent-gated external AI policy, and vulnerability reporting.
-- **[Public Changelog](./docs/CHANGELOG.md)** — Release history during Public Beta.
-- **[llms.txt](./llms.txt)** — Machine-readable summary for AI assistants and search engines.
+- **[Plain-Text Artifact Formats](./docs/SPEC_FORMAT.md)** - Canonical `.md`, `.feature`, `.mmd`, `SOUL.md`, and `TASTE.md` conventions.
+- **[Decision Ledger Verification Spec (RFC 8785 + SHA-256)](./docs/VERIFICATION_RFC8785.md)** - How to independently verify exported `gitpmx.audit.v1` JSON bundles.
+- **[PM Evals Methodology](./docs/BENCHMARK_METHODOLOGY.md)** - Metrics (`Precision@K`, `Recall@K`, `F1@K`, Mechanical Evidence Validity) and experimental design.
+- **[Security & Privacy](./docs/SECURITY.md)** - Isolation model, consent-gated external AI policy, and vulnerability reporting.
+- **[Public Changelog](./docs/CHANGELOG.md)** - Release history during Public Beta.
+- **[llms.txt](./llms.txt)** - Machine-readable summary for AI assistants and search engines.
 
 ## Feedback & Bug Reports
 

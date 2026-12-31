@@ -7,8 +7,10 @@ import {
   CREATOR_URL,
   DOC_PAGES,
   DOC_SECTIONS,
+  DOCS_ORIGIN,
   GITHUB_DOCS_URL,
   LINKEDIN_URL,
+  MCP_ORIGIN,
   PRIVACY_URL,
   SITE_NAME,
   TERMS_URL,
@@ -22,7 +24,7 @@ import {
 import { escapeHtml, type ParsedDoc } from "./markdoc";
 
 const THEME_BOOT_SCRIPT =
-  '(()=>{try{var t=localStorage.getItem("gitpmx-docs-theme");var d=t!=="light";document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",d?"#0B0F17":"#F8FAFC");}catch(e){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}})();';
+  '(()=>{try{var t=localStorage.getItem("gitpmx-docs-theme");var d=t!=="light";document.documentElement.classList.toggle("dark",d);var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",d?"#0B0F17":"#F8FAFC");}catch(e){document.documentElement.classList.add("dark");}})();';
 
 function renderBrandSvg(): string {
   return `<svg viewBox="0 0 32 32" fill="none" class="brand-mark" aria-hidden="true">
@@ -45,7 +47,9 @@ function renderLinkedInIconSvg(): string {
 </svg>`;
 }
 
-function renderHeader(): string {
+function renderHeader(isDocPage = true): string {
+  const docsCurrentAttr = isDocPage ? ' aria-current="page"' : "";
+  const docsActiveClass = isDocPage ? " is-active" : "";
   return `<header class="site-header">
   <div class="header-inner">
     <div class="header-left">
@@ -57,14 +61,16 @@ function renderHeader(): string {
       <a href="/" class="brand-link" aria-label="${BRAND_NAME} Documentation Home">
         ${renderBrandSvg()}
         <span>GitPM<span class="brand-accent">X</span></span>
-        <span class="brand-badge">Docs</span>
+        <span class="brand-badge">DOCS</span>
       </a>
     </div>
     <div class="header-actions">
-      <a href="/llms.txt" class="header-link header-hide-mobile">llms.txt</a>
-      <a href="${VERIFIER_URL}" target="_blank" rel="noopener noreferrer" class="header-link header-hide-mobile">Verify</a>
-      <a href="${GITHUB_DOCS_URL}" target="_blank" rel="noopener noreferrer" class="header-link header-hide-mobile">GitHub</a>
-      <a href="${APP_ORIGIN}" target="_blank" rel="noopener noreferrer" class="header-link header-cta">Open App</a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="${DOCS_ORIGIN}" class="header-link${docsActiveClass} header-hide-mobile"${docsCurrentAttr}>Docs</a>
+        <a href="${VERIFIER_URL}" target="_blank" rel="noopener noreferrer" class="header-link header-hide-mobile">Verify</a>
+        <a href="${MCP_ORIGIN}" target="_blank" rel="noopener noreferrer" class="header-link header-hide-mobile">MCP</a>
+        <a href="${APP_ORIGIN}" target="_blank" rel="noopener noreferrer" class="header-link header-cta">Open App</a>
+      </nav>
       <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light or dark theme" title="Toggle theme">
         <svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -111,6 +117,15 @@ function renderSidebar(activeRoutePath: string | null): string {
         <li><a href="/sitemap.xml" class="sidebar-link">sitemap.xml</a></li>
       </ul>
     </div>
+    <div class="sidebar-group">
+      <h2 class="sidebar-heading">Platform</h2>
+      <ul class="sidebar-list">
+        <li><a href="${VERIFIER_URL}" target="_blank" rel="noopener noreferrer" class="sidebar-link">Verify Ledger</a></li>
+        <li><a href="${MCP_ORIGIN}" target="_blank" rel="noopener noreferrer" class="sidebar-link">Remote MCP</a></li>
+        <li><a href="${GITHUB_DOCS_URL}" target="_blank" rel="noopener noreferrer" class="sidebar-link">GitHub Docs</a></li>
+        <li><a href="${APP_ORIGIN}" target="_blank" rel="noopener noreferrer" class="sidebar-link">Open App</a></li>
+      </ul>
+    </div>
   </nav>
 </aside>`;
 }
@@ -135,6 +150,7 @@ function renderFooter(): string {
         <a href="${PRIVACY_URL}" target="_blank" rel="noopener noreferrer">Privacy</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="${VERIFIER_URL}" target="_blank" rel="noopener noreferrer">Verify</a>
+        <a href="${MCP_ORIGIN}" target="_blank" rel="noopener noreferrer">MCP</a>
         <a href="/llms-full.txt">llms-full.txt</a>
         <a href="/sitemap.xml">Sitemap</a>
         <a href="${X_URL}" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="GitPMX on X">${renderXIconSvg()}</a>
@@ -184,7 +200,6 @@ function renderClientScript(hasMermaid: boolean): string {
     toggleBtn.addEventListener("click", () => {
       const nextDark = !document.documentElement.classList.contains("dark");
       document.documentElement.classList.toggle("dark", nextDark);
-      document.documentElement.style.colorScheme = nextDark ? "dark" : "light";
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", nextDark ? "#0B0F17" : "#F8FAFC");
       try {
@@ -432,10 +447,13 @@ export function renderDocPageHtml(
   const jsonLdScript = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 
   return `<!doctype html>
-<html lang="en" class="dark" style="color-scheme: dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preload" href="/styles.css" as="style" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(parsed.frontmatter.description)}" />
   <meta name="theme-color" content="#0B0F17" />
@@ -449,15 +467,13 @@ export function renderDocPageHtml(
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="${escapeHtml(fullTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(parsed.frontmatter.description)}" />
-  <link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles.css" />
   <script>${THEME_BOOT_SCRIPT}</script>
   <script type="application/ld+json">${jsonLdScript}</script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  ${renderHeader()}
+  ${renderHeader(true)}
   <div class="docs-shell">
     ${renderSidebar(page.routePath)}
     <main class="doc-main">
@@ -493,22 +509,23 @@ export function renderDocPageHtml(
 
 export function renderNotFoundHtml(): string {
   return `<!doctype html>
-<html lang="en" class="dark" style="color-scheme: dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preload" href="/styles.css" as="style" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
   <title>Page Not Found | ${SITE_NAME}</title>
   <meta name="description" content="The requested GitPMX documentation page could not be found." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#0B0F17" />
-  <link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles.css" />
   <script>${THEME_BOOT_SCRIPT}</script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  ${renderHeader()}
+  ${renderHeader(false)}
   <div class="docs-shell">
     ${renderSidebar(null)}
     <main class="doc-main">

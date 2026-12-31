@@ -15,4 +15,4 @@ GitPMX evaluates product-change impact analysis scientifically rather than relyi
 - **Contradiction Detection F1:** Evaluated across positive and negative artifact pairs.
 - **Human Acceptance Rate:** `(accepted + edited) / reviewed` with accepted and edited counts reported separately.
 
-Unverified model scores are labeled strictly as **"model confidence estimate"**—never probability of correctness.
+Unverified model scores are labeled strictly as **"model confidence estimate"**, never probability of correctness.

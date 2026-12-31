@@ -1,6 +1,6 @@
 # GitPMX Plain-Text Artifact Formats
 
-GitPMX stores canonical product knowledge as portable plain text—never proprietary binary blobs.
+GitPMX stores canonical product knowledge as portable plain text, never proprietary binary blobs.
 
 ## Supported Artifact Types
 

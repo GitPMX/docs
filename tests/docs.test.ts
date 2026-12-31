@@ -55,7 +55,7 @@ const FORBIDDEN_INTERNAL_AND_SECRET_RULES: Array<{ name: string; regex: RegExp }
   { name: "Windows drive path", regex: /[A-Za-z]:\\Users\\|[A-Za-z]:\\dev\\/i },
   { name: "Supabase project ref", regex: new RegExp(["tgcx", "wkfu", "unqq", "apjo", "nsub"].join(""), "i") },
   { name: "Google Tag Manager ID", regex: /\bGTM-[A-Z0-9]+\b/ },
-  { name: "Internal Slice reference", regex: /\bslice\s*\d+\b/i },
+  { name: "Internal Slice reference", regex: /\bslices?\s*\d+\b/i },
   { name: "Internal IIT Kharagpur reference", regex: /\biit\s*kharagpur\b/i },
   { name: "Internal EPGC reference", regex: /\bepgc\b/i },
   { name: "Internal Woxsen reference", regex: /\bwoxsen\b/i },
@@ -163,6 +163,7 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       "styles.css",
       "favicon.svg",
       "_headers",
+      "fonts/SpaceGrotesk-VariableFont_wght.woff2",
       "fonts/SpaceGrotesk-VariableFont_wght.ttf",
       "fonts/OFL.txt",
       "llms.txt",
@@ -233,10 +234,19 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       const canonical = canonicalDocUrl(page.routePath);
       const mdUrl = markdownMirrorUrl(page.mdOut);
 
-      expect(html).toContain('<html lang="en" class="dark" style="color-scheme: dark">');
-      expect(html).toContain(
-        '<link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin="anonymous" />',
+      expect(html).toContain('<html lang="en" class="dark">');
+      expect(html).not.toContain('style="color-scheme');
+      const preloadStyleIdx = html.indexOf('<link rel="preload" href="/styles.css" as="style" />');
+      const blockingStyleIdx = html.indexOf('<link rel="stylesheet" href="/styles.css" />');
+      expect(preloadStyleIdx).toBeGreaterThan(-1);
+      expect(blockingStyleIdx).toBeGreaterThan(preloadStyleIdx);
+      expect(html.slice(preloadStyleIdx, blockingStyleIdx).trim()).toBe(
+        '<link rel="preload" href="/styles.css" as="style" />',
       );
+      expect(html).toContain(
+        '<link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin="anonymous" />',
+      );
+      expect(html).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/i);
       expect(html).toContain('<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />');
       expect(html).toContain(`<link rel="canonical" href="${canonical}" />`);
       expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${mdUrl}" />`);
@@ -248,6 +258,8 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(html).toContain('id="theme-toggle"');
 
       const parsedDoc = new DOMParser().parseFromString(html, "text/html");
+      expect(parsedDoc.querySelectorAll("[style]")).toHaveLength(0);
+      expect(parsedDoc.querySelectorAll("style")).toHaveLength(0);
 
       // Unique title and description per page.
       const titleText = parsedDoc.title.trim();
@@ -278,12 +290,19 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
         expect(parsedDoc.querySelector(`.doc-pager a[href="${nextRoute}"]`)).not.toBeNull();
       }
 
-      // Header includes Verify link next to llms.txt.
-      const headerActionsHtml = parsedDoc.querySelector(".header-actions")?.innerHTML ?? "";
-      const headerLlmsIdx = headerActionsHtml.indexOf('href="/llms.txt"');
-      const headerVerifyIdx = headerActionsHtml.indexOf('href="https://verify.gitpmx.com"');
-      expect(headerLlmsIdx).toBeGreaterThan(-1);
-      expect(headerVerifyIdx).toBeGreaterThan(headerLlmsIdx);
+      // Header includes DOCS pill badge and cross-links to Docs, Verify, MCP, and Open App.
+      const brandBadge = parsedDoc.querySelector(".site-header .brand-badge");
+      expect(brandBadge?.textContent?.trim()).toBe("DOCS");
+      const headerActions = parsedDoc.querySelector(".header-actions");
+      const headerDocsLink = headerActions?.querySelector('a[href="https://docs.gitpmx.com"]');
+      const headerVerifyLink = headerActions?.querySelector('a[href="https://verify.gitpmx.com"]');
+      const headerMcpLink = headerActions?.querySelector('a[href="https://mcp.gitpmx.com"]');
+      const headerAppLink = headerActions?.querySelector('a[href="https://gitpmx.com"]');
+      expect(headerDocsLink?.textContent?.trim()).toBe("Docs");
+      expect(headerDocsLink?.getAttribute("aria-current")).toBe("page");
+      expect(headerVerifyLink?.textContent?.trim()).toBe("Verify");
+      expect(headerMcpLink?.textContent?.trim()).toBe("MCP");
+      expect(headerAppLink?.textContent?.trim()).toBe("Open App");
 
       const jsonLdText = parsedDoc.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
       const jsonLd = JSON.parse(jsonLdText) as { author?: { name?: string; url?: string } };
@@ -309,6 +328,7 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       expect(footerHtml).toContain('href="https://gitpmx.com/about"');
       expect(footerHtml).toContain('href="/llms.txt"');
       expect(footerHtml).toContain('href="https://verify.gitpmx.com"');
+      expect(footerHtml).toContain('href="https://mcp.gitpmx.com"');
       expect(footerHtml).toContain('href="/llms-full.txt"');
       expect(footerHtml).toContain('href="/sitemap.xml"');
       expect(footerHtml).toContain('href="https://x.com/GitPMX"');
@@ -345,11 +365,41 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     }
 
     expect(llmsTxt).toContain("> Creator: [Sai Srikanth Madugula](https://www.saimadugula.com)");
+    expect(llmsTxt).toContain("https://docs.gitpmx.com/guides/remote-mcp-server.md");
+    expect(llmsTxt).toContain("https://mcp.gitpmx.com/mcp");
     expect(llmsFullTxt).toContain("> Creator: [Sai Srikanth Madugula](https://www.saimadugula.com)");
+    expect(llmsFullTxt).toContain("https://mcp.gitpmx.com");
+    expect(llmsFullTxt).toContain("https://mcp.gitpmx.com/mcp");
+    expect(llmsFullTxt).toContain("512 KB");
+    for (const toolName of [
+      "verify_decision_ledger",
+      "analyze_spec_ripple",
+      "validate_mermaid_diagram",
+      "search_gitpmx_docs",
+    ]) {
+      expect(llmsFullTxt, `llms-full.txt missing tool ${toolName}`).toContain(toolName);
+    }
 
-    // Check 404.html parity for favicon and footer.
+    // Check 404.html parity for preloads, zero inline styles, badge, header, favicon, and footer.
     const notFoundHtml = readFileSync(resolve(DIST_DIR, "404.html"), "utf8");
+    const notFoundDoc = new DOMParser().parseFromString(notFoundHtml, "text/html");
+    expect(notFoundHtml).toContain('<html lang="en" class="dark">');
+    expect(notFoundDoc.querySelectorAll("[style]")).toHaveLength(0);
+    expect(notFoundDoc.querySelectorAll("style")).toHaveLength(0);
+    const nfPreloadIdx = notFoundHtml.indexOf('<link rel="preload" href="/styles.css" as="style" />');
+    const nfStyleIdx = notFoundHtml.indexOf('<link rel="stylesheet" href="/styles.css" />');
+    expect(nfPreloadIdx).toBeGreaterThan(-1);
+    expect(nfStyleIdx).toBeGreaterThan(nfPreloadIdx);
+    expect(notFoundHtml).toContain(
+      '<link rel="preload" href="/fonts/SpaceGrotesk-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin="anonymous" />',
+    );
     expect(notFoundHtml).toContain('<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />');
+    expect(notFoundDoc.querySelector(".site-header .brand-badge")?.textContent?.trim()).toBe("DOCS");
+    expect(notFoundDoc.querySelector('.header-actions a[href="https://docs.gitpmx.com"]')).not.toBeNull();
+    expect(notFoundDoc.querySelector('.header-actions a[href="https://verify.gitpmx.com"]')).not.toBeNull();
+    expect(notFoundDoc.querySelector('.header-actions a[href="https://mcp.gitpmx.com"]')).not.toBeNull();
+    expect(notFoundDoc.querySelector('.header-actions a[href="https://gitpmx.com"]')).not.toBeNull();
+    expect(notFoundDoc.querySelector('footer a[href="https://mcp.gitpmx.com"]')).not.toBeNull();
     expect(notFoundHtml).toContain('href="https://verify.gitpmx.com"');
     expect(notFoundHtml).toContain(
       'href="https://www.saimadugula.com" target="_blank" rel="noopener noreferrer" class="footer-creator-link">Sai Srikanth Madugula</a>',
@@ -357,6 +407,31 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     expect(notFoundHtml).toContain("Public Beta Notice:");
     expect(notFoundHtml).toContain('aria-label="GitPMX on X"');
     expect(notFoundHtml).toContain('aria-label="GitPMX on LinkedIn"');
+
+    // Built remote-mcp-server page includes clickable mcp.gitpmx.com link, endpoint code block, client configs, and all 4 tools.
+    const mcpGuideHtml = readFileSync(resolve(DIST_DIR, "guides/remote-mcp-server.html"), "utf8");
+    const mcpGuideDoc = new DOMParser().parseFromString(mcpGuideHtml, "text/html");
+    const mcpOverviewLink = mcpGuideDoc.querySelector('main .doc-prose a[href="https://mcp.gitpmx.com"]');
+    expect(mcpOverviewLink).not.toBeNull();
+    expect(mcpOverviewLink?.getAttribute("target")).toBe("_blank");
+    expect(mcpOverviewLink?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(mcpGuideHtml).toContain("https://mcp.gitpmx.com/mcp");
+    expect(mcpGuideHtml).toContain("JSON-RPC 2.0");
+    expect(mcpGuideHtml).toContain("512 KB");
+    expect(mcpGuideHtml).toContain("claude mcp add --transport http gitpmx https://mcp.gitpmx.com/mcp");
+    expect(mcpGuideHtml).toContain("mcp.json");
+    const mcpCodeBlocks = Array.from(mcpGuideDoc.querySelectorAll(".code-card pre code")).map(
+      (el) => el.textContent?.trim() ?? "",
+    );
+    expect(mcpCodeBlocks.some((block) => block === "https://mcp.gitpmx.com/mcp")).toBe(true);
+    for (const toolName of [
+      "verify_decision_ledger",
+      "analyze_spec_ripple",
+      "validate_mermaid_diagram",
+      "search_gitpmx_docs",
+    ]) {
+      expect(mcpGuideHtml, `remote-mcp-server.html missing tool ${toolName}`).toContain(toolName);
+    }
 
     // Built security-and-trust page hyperlinks creator name to personal site.
     const securityHtml = readFileSync(resolve(DIST_DIR, "guides/security-and-trust.html"), "utf8");
@@ -372,8 +447,28 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     const securityMd = readFileSync(resolve(DIST_DIR, "guides/security-and-trust.md"), "utf8");
     expect(securityMd).toContain("[Sai Srikanth Madugula](https://www.saimadugula.com)");
 
+    // Self-hosted WOFF2 + TTF fallback, typography contract, mobile padding, color-scheme,
     // WCAG badge contrast tokens, solid header, anti-sliver skip-link, thin sidebar scrollbar, and responsive Mermaid SVGs.
     const css = readFileSync(resolve(DIST_DIR, "styles.css"), "utf8");
+    expect(css).toContain('url("/fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2")');
+    expect(css).toContain('url("/fonts/SpaceGrotesk-VariableFont_wght.ttf") format("truetype")');
+    expect(css).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+    expect(css).toContain("color-scheme: dark;");
+    expect(css).toContain("color-scheme: light;");
+    expect(css).toMatch(/body\s*\{[^}]*font-size:\s*1rem;[^}]*line-height:\s*1\.6;/s);
+    expect(css).toMatch(/\.doc-title\s*\{[^}]*font-size:\s*clamp\(1\.75rem,\s*1\.3rem\s*\+\s*2vw,\s*2\.5rem\);/s);
+    expect(css).toMatch(/\.doc-prose h2\s*\{[^}]*font-size:\s*clamp\(1\.25rem,\s*1\.1rem\s*\+\s*0\.75vw,\s*1\.5rem\);/s);
+    const inlineCodeMatch = css.match(/\.doc-prose code\s*\{([^}]*)\}/);
+    expect(inlineCodeMatch).not.toBeNull();
+    expect(inlineCodeMatch![1]).toContain("font-size: 0.875rem;");
+    expect(inlineCodeMatch![1]).toContain("overflow-wrap: anywhere;");
+    expect(inlineCodeMatch![1]).toContain("word-break: break-word;");
+    const mobileQueryIdx = css.indexOf("@media (max-width: 639px)");
+    expect(mobileQueryIdx).toBeGreaterThan(-1);
+    const mobileBlock = css.slice(mobileQueryIdx);
+    expect(mobileBlock).toContain("padding: 0 12px;");
+    expect(mobileBlock).toContain("padding: 1.25rem 12px");
+    expect(mobileBlock).toContain("padding: 16px;");
     expect(css).toContain("--bg: #0b0f17;");
     expect(css).toContain("--header-bg: #0b0f17;");
     expect(css).toContain("--header-bg: #ffffff;");
@@ -448,10 +543,22 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
     expect(decisionLedgerHtml).toContain("mermaid.render");
   });
 
-  it("contains zero em/en dashes, forbidden internal strings, secrets, Windows paths, or warranty hype across content/, src/, public/, and dist/", () => {
-    const scanRoots = [CONTENT_DIR, SRC_DIR, PUBLIC_DIR, DIST_DIR];
-    const filesToScan = scanRoots.flatMap((dir) => walkFiles(dir)).filter(isTextFile);
-    expect(filesToScan.length).toBeGreaterThan(15);
+  it("contains zero em/en dashes, forbidden internal strings, secrets, Windows paths, or warranty hype across repo source, markdown, and dist/", () => {
+    const scanRoots = [
+      CONTENT_DIR,
+      SRC_DIR,
+      PUBLIC_DIR,
+      DIST_DIR,
+      resolve(ROOT_DIR, "scripts"),
+      resolve(ROOT_DIR, "docs"),
+    ];
+    const extraFiles = [resolve(ROOT_DIR, "README.md"), resolve(ROOT_DIR, "llms.txt")].filter(
+      (filePath) => existsSync(filePath),
+    );
+    const filesToScan = [...scanRoots.flatMap((dir) => walkFiles(dir)), ...extraFiles].filter(
+      isTextFile,
+    );
+    expect(filesToScan.length).toBeGreaterThan(20);
 
     for (const filePath of filesToScan) {
       const rel = relative(ROOT_DIR, filePath).replace(/\\/g, "/");
@@ -475,6 +582,9 @@ describe("docs.gitpmx.com build, Markdoc, Mermaid, AEO/SEO, and hygiene gates", 
       // Apply warranty/hype check to all content, HTML, Markdown, and llms outputs (excluding third-party OFL.txt license text).
       const isUserFacingDocOrSource =
         rel.startsWith("content/") ||
+        rel.startsWith("docs/") ||
+        rel === "README.md" ||
+        rel === "llms.txt" ||
         rel === "src/template.ts" ||
         rel === "src/seo.ts" ||
         rel === "src/docs-config.ts" ||
